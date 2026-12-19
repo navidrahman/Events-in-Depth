@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+        #board {
+            list-style-type: none;
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background-color: antiquewhite;
+        }
+        .note {
+            width: 150px;
+            height: 150px;
+            padding: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .yellow {
+            background-color: yellow;
+        }
+        .pink {
+            background-color: pink;
+        }
+        .blue {
+            background-color: lightblue;
+        }
+        .note.selected {
+            outline: 2px solid rgb(246, 162, 78);
+        }
+        body.dark-mode {
+            background-color: #333;
+            color: #fff;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Sticky Notes Board</h1>
+    <input id="noteInput" placeholder="Write a note...">
+    <select id="noteColor">
+        <option value="yellow">Yellow</option>
+        <option value="pink">Pink</option>
+        <option value="blue">Blue</option>
+    </select>
+    <br>
+    <button id="Addbtn">Add Note</button>
+    <button id="Deletebtn">Delete Note</button>
+    <button id="Themebtn">Change Theme</button>
+
+   <p>Notes: <span id="noteCount">0</span> , Selected: <span id="selectedCount">0</span></p>
+
+   <ul id="board"></ul>
+
+   <script>
+    const noteInput = document.getElementById('noteInput');
+    const noteColor = document.getElementById('noteColor');
+    const board = document.getElementById('board');
+    const noteCount = document.getElementById('noteCount');
+    const selectedCount = document.getElementById('selectedCount');
+
+    function updateCounts() {
+        noteCount.textContent = board.children.length;
+        selectedCount.textContent = board.querySelectorAll('.note.selected').length;
+    }
+    
+
+    document.getElementById('Addbtn').addEventListener('click',
+        function addNote() {
+            const text = noteInput.value.trim();
+            if (text === '') return;
+            const li = document.createElement('li');
+            li.className = "note " + noteColor.value;
+            li.textContent = text;
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.dataset.action = 'remove';
+            li.appendChild(deleteBtn);
+            board.appendChild(li);
+            noteInput.value = "";
+            updateCounts();
+        }
+    );
+
+    board.addEventListener("click", function(event) {
+        const note = event.target.closest(".note");
+        if (!note) return;
+        if (event.target.dataset.action === 'remove') {
+            note.remove();
+        } else {
+            note.classList.toggle("selected");
+        }
+    });
+
+    noteInput.addEventListener("keydown", function(event) {
+        if (event.key === "enter") addNote();
+    });
+
+    document.getElementById("Deletebtn").addEventListener("click", function() {
+        const selectedNotes = board.querySelectorAll(".note.selected");
+        selectedNotes.forEach(note => note.remove());
+        updateCounts();
+    });
+
+    document.getElementById("Themebtn").addEventListener("click" , function(){        
+        document.body.classList.toggle("dark-mode");
+    });
+
+    
+    
+
+
+
+   </script>
+
+
+</body>
+</html>
